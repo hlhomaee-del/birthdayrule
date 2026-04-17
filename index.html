@@ -1,0 +1,579 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CBCS COB Logic Lab</title>
+<style>
+  :root{
+    --bg:#fff9fb; --bg2:#f7fbff; --card:#ffffff; --text:#1f2937; --muted:#6b7280;
+    --pink:#ec4899; --purple:#8b5cf6; --blue:#3b82f6; --teal:#14b8a6; --green:#10b981;
+    --yellow:#f59e0b; --red:#ef4444; --shadow:0 14px 34px rgba(31,41,55,.10); --r:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text);background:linear-gradient(180deg,var(--bg),var(--bg2))}
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #eef2f7;padding:12px 18px}
+  .topwrap{max-width:1150px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+  .title h1{margin:0;font-size:1.2rem;color:var(--purple)}
+  .title p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .pill{padding:8px 12px;border-radius:999px;background:#fff;border:1px solid #e9eef8;box-shadow:0 3px 10px rgba(0,0,0,.04);font-weight:800;font-size:.9rem}
+  .prog-shell{height:10px;background:#e8edf7;border-radius:999px;overflow:hidden;margin-top:10px}
+  .prog{height:100%;width:0%;background:linear-gradient(90deg,var(--pink),var(--purple),var(--blue));transition:.3s ease}
+  .app{max-width:1150px;margin:0 auto;padding:24px}
+  .hero{display:grid;grid-template-columns:1.2fr .9fr;gap:18px;align-items:stretch;margin-bottom:20px}
+  .card{background:var(--card);border:1px solid #eef2f7;border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+  .hero .main{background:linear-gradient(135deg,#fff0f7,#f2f0ff 60%,#eef7ff);position:relative;overflow:hidden}
+  .hero .main:before,.hero .main:after{content:"";position:absolute;border-radius:50%;opacity:.12;pointer-events:none}
+  .hero .main:before{width:200px;height:200px;background:var(--pink);right:-60px;top:-40px}
+  .hero .main:after{width:220px;height:220px;background:var(--blue);left:-90px;bottom:-90px}
+  .eyebrow{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff;font-size:.78rem;font-weight:900;color:var(--pink);letter-spacing:.04em;text-transform:uppercase}
+  h2,h3,h4{margin-top:0}
+  .hero h2{font-size:2rem;margin:12px 0 10px}
+  .hero p{line-height:1.65}
+  .btn{border:none;border-radius:14px;padding:11px 16px;font-weight:900;cursor:pointer;transition:.18s ease}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff}
+  .btn-secondary{background:#fff;border:1px solid #e7ebf7;color:var(--text)}
+  .btn-green{background:linear-gradient(90deg,var(--green),var(--teal));color:#fff}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{padding:7px 10px;border-radius:999px;font-size:.8rem;font-weight:800}
+  .chip.pink{background:#fde7f3;color:#a21caf}.chip.blue{background:#e7f0ff;color:#1d4ed8}.chip.green{background:#e7fbf4;color:#047857}.chip.yellow{background:#fff5dc;color:#b45309}
+  .section{margin:22px 0}.section h3{font-size:1.35rem}
+  .mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .mini{background:#fff;border:1px solid #edf2f7;border-radius:18px;padding:16px;box-shadow:0 8px 20px rgba(0,0,0,.05)}
+  .mini .icon{font-size:1.6rem}.mini h4{margin:10px 0 8px;font-size:1rem}.mini p{margin:0;color:var(--muted);line-height:1.55;font-size:.94rem}
+  .quiz-card{background:#fff;border:1px solid #edf2f7;border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 10px 22px rgba(0,0,0,.06)}
+  .qmeta{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .badge{padding:5px 10px;border-radius:999px;font-size:.78rem;font-weight:900}
+  .b-skill{background:#efe9ff;color:#6d28d9}
+  .qstem{font-size:1rem;line-height:1.68;margin:10px 0}
+  .options{display:grid;gap:10px;margin-top:14px}
+  .opt{text-align:left;background:#fff;border:2px solid #e4ebfa;border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:.16s ease}
+  .opt:hover:not(.disabled){background:#fafcff;transform:translateY(-1px)}
+  .opt .letter{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f3f6fd;font-weight:900;flex-shrink:0}
+  .opt.correct{background:#ecfdf5;border-color:#10b981}.opt.correct .letter{background:#10b981;color:#fff}
+  .opt.wrong{background:#fef2f2;border-color:#ef4444;animation:shake .25s linear 1}.opt.wrong .letter{background:#ef4444;color:#fff}
+  .opt.disabled{pointer-events:none}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .rationale{display:none;margin-top:12px;padding:14px;border-radius:14px;background:#f8fbff;border:1px solid #e3ecff;line-height:1.68}
+  .rationale.show{display:block}
+  .callout{padding:13px 15px;border-radius:16px;line-height:1.6;margin-top:10px}
+  .callout.blue{background:#eef6ff;border:1px solid #dceafe}.callout.yellow{background:#fff8e8;border:1px solid #fde7b3}.callout.green{background:#ecfdf5;border:1px solid #c7f4db}
+  .accordion{border:1px solid #eef2f7;border-radius:16px;overflow:hidden}
+  .accordion summary{cursor:pointer;padding:14px 16px;background:#fafcff;font-weight:900}
+  .accordion .body{padding:14px 16px;background:#fff}
+  .table-wrap{overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:.94rem}
+  th,td{border:1px solid #edf2f7;padding:10px;text-align:left;vertical-align:top}
+  th{background:#fafcff}
+  .summary-area{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  textarea{width:100%;min-height:180px;border:1px solid #dbe5f4;border-radius:16px;padding:14px;font:inherit;resize:vertical}
+  .footer-note{color:var(--muted);font-size:.92rem;margin-top:10px}
+  .hidden{display:none}
+  .celebrate{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+  .dot{position:absolute;width:10px;height:10px;border-radius:50%;animation:fall 1.4s linear forwards}
+  @keyframes fall{from{transform:translateY(-20px) scale(1);opacity:1}to{transform:translateY(105vh) scale(.7);opacity:0}}
+  ul{padding-left:18px}
+  @media (max-width: 900px){.hero,.grid2,.summary-area,.mini-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topwrap">
+    <div class="title">
+      <h1>CBCS Coordination of Benefits Lab</h1>
+      <p>Who pays first, why, and how to think through hard workplace cases.</p>
+    </div>
+    <div class="stats">
+      <div class="pill">Score: <span id="score">0</span></div>
+      <div class="pill">Answered: <span id="answered">0</span></div>
+      <div class="pill">Streak: <span id="streak">0</span></div>
+    </div>
+  </div>
+  <div class="prog-shell"><div class="prog" id="prog"></div></div>
+</div>
+
+<div class="app">
+  <section class="hero">
+    <div class="card main">
+      <span class="eyebrow">CBCS Workflow Logic</span>
+      <h2>Who Pays First — and Why?</h2>
+      <p>This version removes giveaway labels and makes students infer the correct rule from the facts. They have to read custody structure, step-parent coverage, work-related injury details, and referral / authorization complications without having the answer signposted in the heading.</p>
+      <div class="chips">
+        <span class="chip pink">COB</span>
+        <span class="chip blue">Birthday Rule</span>
+        <span class="chip green">Work Injury</span>
+        <span class="chip yellow">Referral / Prior Auth</span>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn btn-primary" onclick="document.getElementById('learn').scrollIntoView()">Start the Lab</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>How to think through these</h3>
+      <div class="callout blue">
+        Do not jump at familiar words. Read the family structure, cause of visit, and plan requirements first. The whole point is to stop students from shortcutting.
+      </div>
+      <details class="accordion" open>
+        <summary>What to ask yourself first</summary>
+        <div class="body">
+          <ul>
+            <li>What kind of encounter is this?</li>
+            <li>Is it related to employment?</li>
+            <li>Is the patient a child with multiple plans?</li>
+            <li>Is there a custody or court-order complication?</li>
+            <li>Is the issue payer order or denial cause?</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="section" id="learn">
+    <h3>Core Rules Students Need</h3>
+    <div class="mini-grid">
+      <div class="mini"><div class="icon">🧭</div><h4>COB</h4><p>Primary pays first. Secondary may pay after the primary processes, depending on plan terms and remaining responsibility.</p></div>
+      <div class="mini"><div class="icon">🎂</div><h4>Birthday Rule</h4><p>Use for a child covered by both parents when no legal exception changes the order.</p></div>
+      <div class="mini"><div class="icon">⚖️</div><h4>Custody / Court Order</h4><p>Legal responsibility can override the birthday shortcut, so students must read the case carefully.</p></div>
+      <div class="mini"><div class="icon">🏥</div><h4>Work-Related Care</h4><p>The cause of the encounter matters. A work injury does not make workers’ comp primary for every future visit.</p></div>
+    </div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card">
+        <h3>Referral / authorization traps</h3>
+        <div class="callout yellow">
+          Denial reason and payer order are not the same issue. A plan can still be primary even when it denies because the office missed a required step.
+        </div>
+      </div>
+      <div class="card">
+        <h3>Workplace shortcut reminders</h3>
+        <div class="table-wrap">
+          <table>
+            <tr><th>If you see...</th><th>Think...</th></tr>
+            <tr><td>Child + two plans</td><td>Default to birthday rule only if no custody/court-order exception changes it.</td></tr>
+            <tr><td>Job-related injury</td><td>Workers’ comp may be first for that injury-related visit.</td></tr>
+            <tr><td>Referral or prior auth denial</td><td>Primary order does not automatically change.</td></tr>
+            <tr><td>Unrelated follow-up visit</td><td>Do not assume the old injury claim still controls the new visit.</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h3>Interactive Cases</h3>
+    <div id="quiz"></div>
+  </section>
+
+  <section class="section hidden" id="resultsSection">
+    <h3>Performance Summary + Amplify Reflection</h3>
+    <div class="summary-area">
+      <div class="card">
+        <h4>Your Results Dashboard</h4>
+        <div id="resultsText"></div>
+        <div class="footer-note">At the end, the dashboard labels where your reasoning was strongest and which kind of case needs more review.</div>
+      </div>
+      <div class="card">
+        <h4>Reflection to Share Back</h4>
+        <p>Answer the prompts, then copy the summary and paste it into Amplify.</p>
+        <textarea id="studentReflection" placeholder="What was helpful? What did you learn? What was challenging? What is still confusing?"></textarea>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-green" id="copyBtn">Copy Summary for Amplify</button>
+          <button class="btn btn-secondary" onclick="scrollToTopSafe()">Review Cases Again</button>
+        </div>
+        <div class="footer-note" id="copyMsg"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="celebrate" id="celebrate"></div>
+
+<script>
+const questions = [
+  {
+    bucket: "child_coverage",
+    stem: "A 9-year-old is brought to the office by her mother’s current husband for evaluation of recurrent ear pain. The child is covered under the mother’s employer plan and also under the biological father’s employer plan. The biological parents are divorced. The mother has primary physical custody, but there is no statement in the question that the divorce decree assigns medical coverage responsibility to either parent. The mother’s birthday is November 22. The biological father’s birthday is February 3. Which plan is most likely primary?",
+    options: [
+      "The mother’s employer plan, because the custodial household always determines primary coverage.",
+      "The biological father’s employer plan, because in the absence of a court-order exception, the earlier calendar birthday controls.",
+      "The stepfather’s presence at the visit makes the mother’s household automatically primary.",
+      "Both plans should be billed simultaneously because divorce cancels the birthday rule."
+    ],
+    correct: 1,
+    rationale: {
+      why: "This case is trying to distract students with custody and a stepfather’s presence. But it does not give a court-order rule assigning coverage responsibility. Without that exception, the birthday rule still controls the child’s two parental plans, so the biological father’s earlier birthday makes that plan primary.",
+      wrongs: [
+        "Custodial status alone does not automatically replace the birthday rule when the question does not give a court-order coverage rule.",
+        "Who physically brings the child to the visit does not decide payer order.",
+        "Divorce does not automatically cancel the birthday rule in every case."
+      ],
+      tip: "Separate emotionally distracting facts from legally controlling facts. Ask: did the case explicitly override the birthday rule or not?",
+      anchor: "No override given = use the birthday rule."
+    }
+  },
+  {
+    bucket: "child_coverage",
+    stem: "A 12-year-old receives care for seasonal allergies. The child is insured under the mother’s employer plan and the father’s employer plan. The parents are divorced. The decree states that the father is responsible for maintaining health insurance for the child, but the child lives primarily with the mother, who remarried and often brings the child to appointments. The mother’s birthday is April 10 and the father’s birthday is September 18. Which plan is primary?",
+    options: [
+      "The mother’s plan, because the custodial parent’s plan always pays first.",
+      "The father’s plan, because the decree assigning insurance responsibility overrides household and birthday distractions.",
+      "The stepfather’s household status makes the mother’s plan primary.",
+      "The earlier birthday still controls because birthdays always beat divorce agreements."
+    ],
+    correct: 1,
+    rationale: {
+      why: "The decree specifically assigns health insurance responsibility to the father. That is the key controlling fact and overrides the birthday shortcut.",
+      wrongs: [
+        "Primary physical custody is not the deciding fact here because the decree gives a more specific insurance responsibility rule.",
+        "The stepfather is a distraction in this case.",
+        "Birthday rule does not override a clear legal coverage assignment."
+      ],
+      tip: "When the case gives a direct legal instruction, stop using the default shortcut.",
+      anchor: "Specific legal rule beats general default rule."
+    }
+  },
+  {
+    bucket: "work_injury",
+    stem: "A patient works as a restaurant server and slipped on a wet kitchen floor during a shift, injuring the right wrist. Two weeks later the same patient comes to the office for reevaluation of the same wrist pain and limited range of motion. The chart also shows the patient carries a spouse’s PPO and a previous open workers’ comp claim from the injury date. Which payer should be billed first for this follow-up visit if the visit is still for the wrist injury?",
+    options: [
+      "The spouse’s PPO, because follow-up visits are no longer considered part of the work-related claim.",
+      "Workers’ compensation, because the current encounter is still tied to the original work injury.",
+      "Whichever plan has the lower copay for specialist visits.",
+      "Bill both and let the payers sort out the order."
+    ],
+    correct: 1,
+    rationale: {
+      why: "The visit is still directly related to the original work injury, so workers’ comp remains first for that injury-related follow-up.",
+      wrongs: [
+        "A follow-up does not become unrelated just because it happens later.",
+        "Patient cost preference does not decide payer order.",
+        "Sending both plans at once is not a substitute for determining COB correctly."
+      ],
+      tip: "Do not confuse timing with causation. Ask whether the current visit is still about the job injury.",
+      anchor: "Same injury, same claim logic."
+    }
+  },
+  {
+    bucket: "work_injury",
+    stem: "The same restaurant server returns three months later, but this time for management of newly uncontrolled asthma symptoms triggered by pollen exposure. The old wrist claim remains open in the system because physical therapy paperwork is still active. What is the most accurate billing conclusion for the asthma visit?",
+    options: [
+      "Workers’ comp should still be primary because the old claim remains open in the account.",
+      "The health plan should be primary because the current visit is unrelated to the occupational wrist injury.",
+      "Both claims must be linked because the patient is the same person.",
+      "No claim should be filed until the workers’ comp file is formally closed."
+    ],
+    correct: 1,
+    rationale: {
+      why: "The asthma visit is unrelated to the work injury. Old account data does not control a new encounter when the reason for care is different.",
+      wrongs: [
+        "An open workers’ comp file does not automatically make it primary for unrelated visits.",
+        "Being the same patient does not merge unrelated encounters into the same payer logic.",
+        "There is no reason to hold a clearly unrelated asthma claim."
+      ],
+      tip: "Base the decision on the reason for today’s visit, not just what old claims appear in the account.",
+      anchor: "Current visit drives current payer logic."
+    }
+  },
+  {
+    bucket: "authorization",
+    stem: "A patient has an HMO as primary and a PPO as secondary. She saw an orthopedic specialist for chronic knee pain, but the office later discovers the referring PCP was out-of-network and the required referral was never processed correctly. The HMO denies. Which statement is best?",
+    options: [
+      "The PPO becomes primary because the HMO denied the claim.",
+      "The HMO remains primary in COB order even though the claim outcome may be affected by the referral problem.",
+      "The denial proves the patient actually had no valid primary insurance.",
+      "The office should rebill only the secondary plan because the primary lost its place."
+    ],
+    correct: 1,
+    rationale: {
+      why: "COB order and denial reason are separate issues. The HMO remains primary even if the claim has a referral-related denial.",
+      wrongs: [
+        "A referral denial does not automatically reorder the plans.",
+        "A denial for missing referral is not the same as having no valid primary insurance.",
+        "Skipping the primary payer because denial occurred is incorrect logic."
+      ],
+      tip: "On CBCS questions, ask two separate questions: who is primary, and why did payment fail?",
+      anchor: "Order first, denial second."
+    }
+  },
+  {
+    bucket: "authorization",
+    stem: "A primary plan required prior authorization for an outpatient imaging study. The office forgot to obtain it. The patient has a valid secondary policy. Which is the most accurate conclusion?",
+    options: [
+      "The secondary plan should now be treated as primary because the office missed a required step with the first plan.",
+      "The primary plan is still primary, but the missing authorization may affect whether it pays.",
+      "Prior authorization only matters for surgery, not imaging.",
+      "The claim should be held until the patient chooses which plan to use."
+    ],
+    correct: 1,
+    rationale: {
+      why: "Missing prior authorization can affect payment, but it does not by itself change COB order.",
+      wrongs: [
+        "Administrative error does not automatically reassign primary status.",
+        "Imaging studies can absolutely require prior authorization.",
+        "Patients do not choose payer order by preference."
+      ],
+      tip: "Do not let an office mistake turn into a fake COB rule.",
+      anchor: "Auth error changes payment, not order."
+    }
+  },
+  {
+    bucket: "child_coverage",
+    stem: "A teenager is covered under the biological mother’s plan and the biological father’s plan. The mother remarried, and the stepfather usually handles transportation and registration paperwork. Staff initially assume the mother’s plan should be primary because the child lives most of the week in that household. The divorce agreement, however, states only that both parents share legal custody; it does not assign medical coverage responsibility. The mother’s birthday is August 14 and the father’s is May 2. Which plan is most likely primary?",
+    options: [
+      "The mother’s plan, because the child resides more often in that home.",
+      "The father’s plan, because without a decree assigning responsibility, the earlier birthday still controls.",
+      "The stepfather’s household role makes the mother’s plan primary.",
+      "The office must bill the custodial household first in every divorced-parent case."
+    ],
+    correct: 1,
+    rationale: {
+      why: "The question is baiting students with residence and step-parent involvement. But it does not assign coverage responsibility in the decree, so the birthday rule remains the default method here.",
+      wrongs: [
+        "Residence pattern alone is not enough to replace the default rule in this question.",
+        "The stepfather is another distraction, not the controlling fact.",
+        "There is no universal rule that the custodial household always pays first."
+      ],
+      tip: "Do not let family-story details distract you from the actual payer-order trigger.",
+      anchor: "No decree rule given = default rule survives."
+    }
+  },
+  {
+    bucket: "workflow",
+    stem: "A front-desk specialist notices that the patient has two active plans on file. One was scanned a year ago and one was updated this morning. Before the claim is ever built, what is the strongest next step?",
+    options: [
+      "Verify all active coverage and determine payer order before claim submission.",
+      "Send the claim to the newer card first because recent means primary.",
+      "Use whichever plan paid the last claim, since that is the safest shortcut.",
+      "Wait for the patient to call the insurer and tell the office what to do."
+    ],
+    correct: 0,
+    rationale: {
+      why: "Correct COB workflow starts with verification and payer-order determination before claim submission.",
+      wrongs: [
+        "A newer insurance card does not automatically mean the plan is primary.",
+        "Past payment history is not a reliable rule by itself.",
+        "The office must verify, not just outsource the reasoning to the patient."
+      ],
+      tip: "Many CBCS questions hide the real error in the workflow step, not just the insurance rule.",
+      anchor: "Verify first, then bill."
+    }
+  },
+  {
+    bucket: "missing_facts",
+    stem: "A patient has Medicare and an employer group health plan. The question gives no age, no disability status, no ESRD information, and no employer size. What is the strongest exam move?",
+    options: [
+      "Assume Medicare is always primary because it is federal coverage.",
+      "Assume the employer plan is always primary because it is active coverage.",
+      "Recognize that the case is missing key coordination details needed for a confident answer.",
+      "Bill both payers at once because the information gap makes payer order optional."
+    ],
+    correct: 2,
+    rationale: {
+      why: "The best answer is to notice that the question is incomplete for a fully confident COB decision.",
+      wrongs: [
+        "Medicare is not always primary.",
+        "Employer coverage is not always primary.",
+        "Sending both plans is not a reasoning strategy."
+      ],
+      tip: "Some questions are testing whether you notice what is missing.",
+      anchor: "Missing key facts = stop the shortcut."
+    }
+  },
+  {
+    bucket: "work_injury",
+    stem: "A registration clerk sees that a patient once had a back strain claim through workers’ compensation. The patient now presents after falling off a ladder at home while cleaning gutters on a weekend. The clerk starts to route the visit to workers’ comp again. What is the most accurate correction?",
+    options: [
+      "Continue with workers’ comp because any musculoskeletal injury belongs with the prior claim history.",
+      "Stop and verify whether the current injury is employment-related before routing the claim to workers’ comp.",
+      "Bill the secondary plan first while the office investigates.",
+      "Do not bill any payer until the old workers’ comp claim closes."
+    ],
+    correct: 1,
+    rationale: {
+      why: "The patient’s old claim history should not override the cause of the current encounter. The office must confirm whether this visit is work-related.",
+      wrongs: [
+        "Not every musculoskeletal injury belongs to workers’ comp.",
+        "Secondary should not be billed first merely because staff are uncertain.",
+        "There is no reason to block all billing because an unrelated old claim remains open."
+      ],
+      tip: "Current encounter facts beat old account assumptions.",
+      anchor: "Old claim does not control a new injury."
+    }
+  }
+];
+
+let score = 0, answered = 0, streak = 0, current = 0, results = [];
+
+function shuffleOptions(question){
+  const order = question.options.map((_, i) => i);
+  for(let i = order.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  question.shuffledOrder = order;
+  question.shuffledCorrect = order.findIndex(i => i === question.correct);
+}
+
+function renderQuestion(){
+  const q = questions[current];
+  shuffleOptions(q);
+  const wrap = document.getElementById('quiz');
+  wrap.innerHTML = '';
+  const card = document.createElement('div');
+  card.className = 'quiz-card';
+  card.innerHTML = `
+    <div class="qmeta">
+      <div class="badge b-skill">Case ${current + 1} of ${questions.length}</div>
+    </div>
+    <div class="qstem">${q.stem}</div>
+    <div class="options" id="options"></div>
+    <div class="rationale" id="rationale"></div>
+  `;
+  wrap.appendChild(card);
+  const optionsDiv = document.getElementById('options');
+  q.shuffledOrder.forEach((optIndex, displayIndex) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="letter">${['A','B','C','D'][displayIndex]}</span><span>${q.options[optIndex]}</span>`;
+    btn.onclick = () => choose(displayIndex);
+    optionsDiv.appendChild(btn);
+  });
+  updateProgress();
+}
+
+function choose(displayIndex){
+  const q = questions[current];
+  const opts = [...document.querySelectorAll('.opt')];
+  opts.forEach(o => o.classList.add('disabled'));
+  const isCorrect = displayIndex === q.shuffledCorrect;
+  answered += 1;
+  if(isCorrect){ score += 1; streak += 1; celebrate(); }
+  else { streak = 0; }
+  opts.forEach((btn, i) => {
+    if(i === q.shuffledCorrect) btn.classList.add('correct');
+    if(i === displayIndex && i !== q.shuffledCorrect) btn.classList.add('wrong');
+  });
+  results.push({ bucket: q.bucket, correct: isCorrect });
+
+  const rat = document.getElementById('rationale');
+  const wrongList = q.rationale.wrongs.map((w, i) => `<li><strong>Wrong-answer trap ${i+1}:</strong> ${w}</li>`).join('');
+  rat.innerHTML = `
+    <strong>Correct answer:</strong> ${['A','B','C','D'][q.shuffledCorrect]}<br><br>
+    <strong>Why it is correct:</strong> ${q.rationale.why}<br><br>
+    <strong>Why the wrong answers are wrong:</strong>
+    <ul>${wrongList}</ul>
+    <strong>Exam strategy tip:</strong> ${q.rationale.tip}<br>
+    <strong>Memory anchor:</strong> ${q.rationale.anchor}
+    <div style="margin-top:14px">
+      <button class="btn btn-primary" onclick="nextQuestion()">${current === questions.length - 1 ? 'See Summary' : 'Next Case'}</button>
+    </div>
+  `;
+  rat.classList.add('show');
+  updateProgress();
+}
+
+function nextQuestion(){
+  current += 1;
+  if(current >= questions.length) showResults();
+  else renderQuestion();
+}
+
+function updateProgress(){
+  document.getElementById('score').textContent = score;
+  document.getElementById('answered').textContent = answered;
+  document.getElementById('streak').textContent = streak;
+  const pct = ((current + (answered > current ? 1 : 0)) / questions.length) * 100;
+  document.getElementById('prog').style.width = `${Math.min(pct, 100)}%`;
+}
+
+function showResults(){
+  document.getElementById('quiz').parentElement.classList.add('hidden');
+  const groups = {
+    child_coverage: {label:'child coverage / birthday / custody logic', total:0, correct:0},
+    work_injury: {label:'work injury vs regular visit reasoning', total:0, correct:0},
+    authorization: {label:'referral / preauthorization logic', total:0, correct:0},
+    workflow: {label:'front-end verification workflow', total:0, correct:0},
+    missing_facts: {label:'recognizing when the case is incomplete', total:0, correct:0}
+  };
+  results.forEach(r => {
+    groups[r.bucket].total += 1;
+    if(r.correct) groups[r.bucket].correct += 1;
+  });
+
+  let strongest = '';
+  let weakest = '';
+  let bestPct = -1;
+  let lowPct = 999;
+
+  Object.values(groups).forEach(g => {
+    if(g.total === 0) return;
+    const pct = g.correct / g.total;
+    if(pct > bestPct){ bestPct = pct; strongest = g.label; }
+    if(pct < lowPct){ lowPct = pct; weakest = g.label; }
+  });
+
+  const focus = weakest || 'mixed COB logic';
+  document.getElementById('resultsText').innerHTML = `
+    <p><strong>Final score:</strong> ${score} / ${questions.length}</p>
+    <p><strong>Strongest area:</strong> ${strongest || 'still building'}</p>
+    <p><strong>Weakest area:</strong> ${weakest || 'none identified yet'}</p>
+    <p><strong>Recommended review focus:</strong> ${focus}</p>
+    <div class="callout green">
+      <strong>Encouragement:</strong> These cases get easier once students stop jumping at labels and start asking which fact actually controls the billing order.
+    </div>
+  `;
+  document.getElementById('resultsSection').classList.remove('hidden');
+  document.getElementById('resultsSection').scrollIntoView({behavior:'smooth'});
+}
+
+function celebrate(){
+  const box = document.getElementById('celebrate');
+  const colors = ['#ec4899','#8b5cf6','#3b82f6','#10b981','#f59e0b'];
+  for(let i=0;i<18;i++){
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.style.left = `${Math.random()*100}%`;
+    d.style.background = colors[Math.floor(Math.random()*colors.length)];
+    d.style.width = `${6 + Math.random()*8}px`;
+    d.style.height = d.style.width;
+    d.style.animationDuration = `${1 + Math.random()*0.8}s`;
+    box.appendChild(d);
+    setTimeout(() => d.remove(), 1800);
+  }
+}
+
+function scrollToTopSafe(){ window.scrollTo({top:0, behavior:'smooth'}); }
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('copyBtn').addEventListener('click', async () => {
+    const reflection = document.getElementById('studentReflection').value.trim();
+    const scoreText = `CBCS COB Lab Summary
+Score: ${score}/${questions.length}
+
+Strongest area: ${document.querySelector('#resultsText p:nth-child(2)')?.textContent || ''}
+Weakest area: ${document.querySelector('#resultsText p:nth-child(3)')?.textContent || ''}
+
+Reflection:
+${reflection || '[Student should complete this section]'}
+
+Prompt reminders:
+- What was helpful?
+- What did you learn?
+- What was challenging?
+- What is still confusing?`;
+    try{
+      await navigator.clipboard.writeText(scoreText);
+      document.getElementById('copyMsg').textContent = 'Summary copied. Paste it into Amplify.';
+    } catch(e){
+      document.getElementById('copyMsg').textContent = 'Clipboard copy failed on this browser. Select and copy manually.';
+    }
+  });
+  renderQuestion();
+});
+</script>
+</body>
+</html>
